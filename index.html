@@ -508,6 +508,35 @@
       padding: 10px;
       text-align: center;
     }
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-wrap .input {
+      padding-right: 44px;
+    }
+    .pass-eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .pass-eye-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .auth-scroll-pad {
+      padding-bottom: 380px;
+    }
   </style>
   <!-- Firebase Compat SDKs (Auth + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2079,6 +2108,47 @@
       renderAuthScreen();
     }
 
+    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+    function togglePassVis(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.innerHTML = EYE_OFF_SVG;
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        inp.type = 'password';
+        btn.innerHTML = EYE_OPEN_SVG;
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+
+    function scrollFocusedIntoView(el) {
+      if (!el) return;
+      try {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {}
+    }
+
+    // Auto-scroll focused input above mobile keyboard (works on Chrome + Android WebView)
+    document.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+        setTimeout(() => scrollFocusedIntoView(e.target), 120);
+        setTimeout(() => scrollFocusedIntoView(e.target), 420);
+      }
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) {
+          setTimeout(() => scrollFocusedIntoView(active), 80);
+        }
+      });
+    }
+
     function renderAuthScreen() {
       const isLogin = authUiMode === 'login';
       const bodyHtml = isLogin ? `
@@ -2089,7 +2159,10 @@
           </div>
           <div>
             <label class="field-label">Password</label>
-            <input type="password" id="loginPass" class="input" placeholder="Enter your password" />
+            <div class="pass-wrap">
+              <input type="password" id="loginPass" class="input" placeholder="Enter your password" />
+              <button type="button" class="pass-eye-btn" onmousedown="event.preventDefault()" onclick="togglePassVis('loginPass', this)" aria-label="Show password">${EYE_OPEN_SVG}</button>
+            </div>
           </div>
           <button type="button" id="loginBtn" class="btn btn-primary btn-block" onclick="submitFirebaseLogin()">Login &amp; Restore Data →</button>
           <button type="button" class="btn btn-soft btn-sm btn-block" onclick="sendPasswordReset()">Forgot Password?</button>
@@ -2142,19 +2215,25 @@
 
           <div>
             <label class="field-label">Set Password (min 6 characters)</label>
-            <input type="password" id="regPass" class="input" placeholder="Create a strong password" />
+            <div class="pass-wrap">
+              <input type="password" id="regPass" class="input" placeholder="Create a strong password" />
+              <button type="button" class="pass-eye-btn" onmousedown="event.preventDefault()" onclick="togglePassVis('regPass', this)" aria-label="Show password">${EYE_OPEN_SVG}</button>
+            </div>
           </div>
 
           <div>
             <label class="field-label">Confirm Password</label>
-            <input type="password" id="regConfirmPass" class="input" placeholder="Re-enter password" />
+            <div class="pass-wrap">
+              <input type="password" id="regConfirmPass" class="input" placeholder="Re-enter password" />
+              <button type="button" class="pass-eye-btn" onmousedown="event.preventDefault()" onclick="togglePassVis('regConfirmPass', this)" aria-label="Show password">${EYE_OPEN_SVG}</button>
+            </div>
           </div>
 
           <button type="button" id="regBtn" class="btn btn-primary btn-block" onclick="submitFirebaseRegister()">Create Account &amp; Save →</button>
         </div>`;
 
       document.getElementById('mainContent').innerHTML = `
-        <div class="stack" style="padding-top:10px;">
+        <div class="stack auth-scroll-pad" style="padding-top:10px;">
           <div style="text-align:center;">
             <span class="badge badge-green">MONEY SAVE (365 Days)</span>
             <h2 style="font-size:22px; font-weight:900; margin-top:8px;">${isLogin ? 'Welcome Back' : 'Create Your Account'}</h2>
