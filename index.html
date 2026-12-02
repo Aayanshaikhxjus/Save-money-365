@@ -537,6 +537,29 @@
     .auth-scroll-pad {
       padding-bottom: 380px;
     }
+    .profile-bio-box {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+    .privacy-policy-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-height: 56dvh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .privacy-policy-text h4 {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      margin: 10px 0 4px;
+    }
   </style>
   <!-- Firebase Compat SDKs (Auth + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2282,6 +2305,7 @@
       const dob = document.getElementById('regDob').value || '';
       const source = document.getElementById('regSource').value || 'Social Media';
       const sourceNote = (document.getElementById('regSourceNote').value || '').trim();
+      const bio = '';
       const pass = document.getElementById('regPass').value || '';
       const confirmPass = document.getElementById('regConfirmPass').value || '';
 
@@ -2308,6 +2332,7 @@
           dob,
           source,
           sourceNote,
+          bio,
           profilePic: tempRegPic || '',
           createdAt: todayISO()
         };
@@ -2437,7 +2462,7 @@
 
       return `
         <div class="card stack-sm" style="border-color:var(--primary);">
-          <div class="row">
+          <div class="row" style="align-items:flex-start;">
             <div style="display:flex; align-items:center; gap:12px;">
               ${p.profilePic
                 ? `<img src="${p.profilePic}" class="profile-avatar" alt="Profile" />`
@@ -2449,6 +2474,10 @@
                 ${p.dob ? `<div style="font-size:11px; color:var(--text-muted);">🎂 DOB: ${fmtDate(p.dob)}</div>` : ''}
               </div>
             </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openEditProfileModal()">✏️ Edit</button>
+          </div>
+          <div class="profile-bio-box">
+            <strong>Bio:</strong> ${p.bio ? escapeHtml(p.bio) : '<span style="color:var(--text-muted);">No bio added yet. Tap Edit to add your bio.</span>'}
           </div>
 
           <div class="row">
@@ -2493,18 +2522,141 @@
             </div>
           ` : ''}
 
-          <div class="grid-2">
-            <button type="button" class="btn btn-primary btn-sm" onclick="syncStateToCloud(true)">☁️ Sync Backup</button>
+          <div class="grid-3">
+            <button type="button" class="btn btn-primary btn-sm" onclick="syncStateToCloud(true)">☁️ Sync</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openPrivacyPolicyModal()">🔒 Privacy</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="logoutAccount()">🚪 Logout</button>
           </div>
         </div>`;
+    }
+
+    let editTempPic = '';
+
+    function openEditProfileModal() {
+      const p = userProfile || {
+        name: state.userName || 'AAYAN SHAIKH',
+        phone: '',
+        dob: '',
+        bio: '',
+        profilePic: ''
+      };
+      editTempPic = p.profilePic || '';
+      const initial = (p.name || 'U').charAt(0).toUpperCase();
+      openModal(`
+        <div class="stack-sm">
+          <div class="row">
+            <div style="font-size:16px; font-weight:900;">Edit Profile &amp; Bio</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div style="text-align:center;">
+            <div style="display:flex; justify-content:center; margin-bottom:8px;">
+              ${editTempPic
+                ? `<img id="editPicPreview" src="${editTempPic}" class="profile-avatar" alt="Profile" />`
+                : `<div id="editPicPreview" class="profile-avatar">${escapeHtml(initial)}</div>`}
+            </div>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              📷 Change Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="handleEditPicUpload(this)" />
+            </label>
+          </div>
+          <div>
+            <label class="field-label">Full Name</label>
+            <input type="text" id="editName" class="input" value="${escapeHtml(p.name || '')}" placeholder="Your name" />
+          </div>
+          <div>
+            <label class="field-label">Bio</label>
+            <textarea id="editBio" class="input" rows="3" maxlength="160" placeholder="Write a short bio (e.g. Saving for my goals in 365 days)">${escapeHtml(p.bio || '')}</textarea>
+          </div>
+          <div>
+            <label class="field-label">Phone Number</label>
+            <input type="tel" id="editPhone" class="input" maxlength="10" value="${escapeHtml(p.phone || '')}" placeholder="10-digit number" />
+          </div>
+          <div>
+            <label class="field-label">Date of Birth</label>
+            <input type="date" id="editDob" class="input" value="${escapeHtml(p.dob || '')}" />
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="saveEditedProfile()">Save Changes</button>
+        </div>`);
+    }
+
+    function handleEditPicUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 140;
+          canvas.height = 140;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 140, 140);
+          editTempPic = canvas.toDataURL('image/jpeg', 0.68);
+          const prev = document.getElementById('editPicPreview');
+          if (prev) {
+            prev.outerHTML = `<img id="editPicPreview" src="${editTempPic}" class="profile-avatar" alt="Profile" />`;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveEditedProfile() {
+      const nm = (document.getElementById('editName').value || '').trim() || 'AAYAN SHAIKH';
+      const bio = (document.getElementById('editBio').value || '').trim();
+      const phone = (document.getElementById('editPhone').value || '').replace(/\D/g, '');
+      const dob = document.getElementById('editDob').value || '';
+
+      state.userName = nm;
+      userProfile = {
+        ...(userProfile || {}),
+        uid: currentUser ? currentUser.uid : '',
+        email: currentUser ? currentUser.email : '',
+        name: nm,
+        bio,
+        phone,
+        dob,
+        profilePic: editTempPic || ''
+      };
+
+      saveState();
+      closeModal();
+      renderSettingsTab();
+      showToast('Profile & bio updated!');
+    }
+
+    function openPrivacyPolicyModal() {
+      openModal(`
+        <div class="stack-sm">
+          <div class="row">
+            <div style="font-size:16px; font-weight:900;">Privacy Policy — MONEY SAVE (365)</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div class="privacy-policy-text">
+            <p><strong>Last Updated:</strong> December 2026 • <strong>Developer:</strong> Aayan Shaikh</p>
+            <h4>1. Data We Collect</h4>
+            <p>Account details (Name, Email, optional Phone/DOB/Bio/Photo) for login and profile display, plus your 365-day saving entries, tags, and withdrawal records.</p>
+            <h4>2. How We Use &amp; Store Data</h4>
+            <p>Your saving progress is stored locally on your device and synced to Firebase Authentication &amp; Firestore so you can restore your data across logins or reinstalls. We do not sell your personal data.</p>
+            <h4>3. Ads &amp; External Links</h4>
+            <p>The app displays banner ads and smartlink promotions to keep the tool free. External links open in your browser and follow their own privacy terms.</p>
+            <h4>4. Local Tracker Disclaimer</h4>
+            <p>This app is a personal savings tracker and does not hold, transfer, or insure real money or bank deposits.</p>
+            <h4>5. Your Control &amp; Deletion</h4>
+            <p>You can edit your profile/bio, reset goals in Settings, or log out anytime. Contact the developer to request full account data deletion.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="closeModal()">Got It</button>
+        </div>`);
     }
 
     async function hydrateUserFromCloud(user) {
       currentUser = user;
       STORAGE_KEY = 'money_save_365_uid_' + user.uid;
 
-      // Load local cache first for instant display
       state = {
         userName: 'AAYAN SHAIKH',
         activeGoalId: null,
@@ -2513,42 +2665,55 @@
         settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
       };
       loadState();
+      if (!userProfile) {
+        userProfile = {
+          uid: user.uid,
+          name: state.userName || 'User',
+          email: user.email || '',
+          phone: '',
+          dob: '',
+          source: '',
+          sourceNote: '',
+          bio: '',
+          profilePic: '',
+          createdAt: todayISO()
+        };
+      }
 
+      // Render immediately from local storage (no 10-15s wait)
+      authReady = true;
+      renderApp();
+
+      // Sync with Firestore in background without blocking UI
       try {
         const doc = await fbDb.collection('users').doc(user.uid).get();
         if (doc.exists) {
-          const data = doc.data();
-          if (data.profile) userProfile = data.profile;
-          if (data.appState) {
-            state = {
-              ...state,
-              ...data.appState,
-              settings: { ...state.settings, ...(data.appState.settings || {}) }
-            };
-            if (userProfile && userProfile.name) state.userName = userProfile.name;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const data = doc.data() || {};
+          if (data.profile) {
+            userProfile = { ...userProfile, ...data.profile };
+          }
+          if (data.appState && Array.isArray(data.appState.goals)) {
+            const cloudDone = countDoneItems(data.appState);
+            const localDone = countDoneItems(state);
+            if (cloudDone >= localDone) {
+              state = {
+                ...state,
+                ...data.appState,
+                settings: { ...state.settings, ...(data.appState.settings || {}) }
+              };
+              if (userProfile && userProfile.name) state.userName = userProfile.name;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderApp();
+            } else {
+              syncStateToCloud(false);
+            }
           }
         } else {
-          // Create cloud doc if missing
-          userProfile = userProfile || {
-            uid: user.uid,
-            name: state.userName || 'User',
-            email: user.email || '',
-            phone: '',
-            dob: '',
-            source: '',
-            sourceNote: '',
-            profilePic: '',
-            createdAt: todayISO()
-          };
-          await syncStateToCloud(false);
+          syncStateToCloud(false);
         }
       } catch (e) {
-        console.error('Cloud restore error:', e);
+        console.error('Background cloud sync error:', e);
       }
-
-      authReady = true;
-      renderApp();
     }
 
     // -------------------------------------------------------------------------
