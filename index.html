@@ -8,10 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>MONEY SAVE (365 Days)</title>
   <style>
-    /* =========================================================================
-       MONEY SAVE (365 Days) - 100% OFFLINE VANILLA CSS
-       Zero external CDNs, fonts, or libraries. Ready for Netlify & Android APK.
-       ========================================================================= */
     :root {
       --primary: #10B981;
       --primary-dark: #059669;
@@ -89,7 +85,7 @@
 
     .hidden { display: none !important; }
 
-    /* ===== 5-SECOND BRANDED SPLASH SCREEN ===== */
+    /* ===== SPLASH SCREEN ===== */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -129,51 +125,13 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-    .splash-title {
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-    }
-
+    .splash-title { font-size: 28px; font-weight: 900; letter-spacing: 0.6px; }
     .splash-title span { color: var(--primary); }
-
-    .splash-subtitle {
-      font-size: 14px;
-      color: #CBD5E1;
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
-    .splash-credit {
-      font-size: 11px;
-      color: #94A3B8;
-      margin-top: 12px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .splash-bar-wrap {
-      width: 210px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 24px;
-    }
-
-    .splash-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #10B981, #F59E0B);
-      border-radius: 999px;
-      animation: splashFill 5s linear forwards;
-    }
-
-    @keyframes splashFill {
-      from { width: 0%; }
-      to { width: 100%; }
-    }
+    .splash-subtitle { font-size: 14px; color: #CBD5E1; margin-top: 6px; font-weight: 600; }
+    .splash-credit { font-size: 11px; color: #94A3B8; margin-top: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+    .splash-bar-wrap { width: 210px; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-top: 24px; }
+    .splash-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #F59E0B); border-radius: 999px; animation: splashFill 5s linear forwards; }
+    @keyframes splashFill { from { width: 0%; } to { width: 100%; } }
 
     /* ===== HEADER ===== */
     #appHeader {
@@ -189,34 +147,11 @@
       gap: 10px;
     }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: -0.2px;
-    }
-
+    .brand-row { display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+    .brand-title { font-size: 15px; font-weight: 900; letter-spacing: -0.2px; }
     .brand-title span { color: var(--primary); }
-
-    .header-date {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      font-weight: 600;
-    }
+    .header-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
 
     #goalSwitcher {
       max-width: 148px;
@@ -249,7 +184,6 @@
     .stack { display: flex; flex-direction: column; gap: 14px; }
     .stack-sm { display: flex; flex-direction: column; gap: 10px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .row-start { display: flex; align-items: center; gap: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
@@ -269,7 +203,6 @@
     .badge-amber { background: var(--accent-soft); color: #B45309; }
     [data-theme="dark"] .badge-amber { color: #FBBF24; }
     .badge-red { background: var(--danger-soft); color: var(--danger); }
-    .badge-blue { background: var(--info-soft); color: var(--info); }
 
     /* ===== BUTTONS ===== */
     .btn {
@@ -292,20 +225,10 @@
     .btn-primary { background: var(--primary); color: #FFFFFF; }
     .btn-accent { background: var(--accent); color: #0F172A; }
     .btn-danger { background: var(--danger); color: #FFFFFF; }
-    .btn-soft {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-soft { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
 
     /* ===== FORM CONTROLS ===== */
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
     .input, .select {
       width: 100%;
       padding: 12px 14px;
@@ -320,31 +243,10 @@
     .input:focus, .select:focus { border-color: var(--primary); }
 
     /* ===== HERO PROGRESS CARD ===== */
-    .hero-card {
-      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-      color: #FFFFFF;
-      border: none;
-    }
-    .hero-amount {
-      font-size: 32px;
-      font-weight: 900;
-      color: #34D399;
-      margin: 4px 0 10px;
-      letter-spacing: -0.5px;
-    }
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10B981, #F59E0B);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
+    .hero-card { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #FFFFFF; border: none; }
+    .hero-amount { font-size: 32px; font-weight: 900; color: #34D399; margin: 4px 0 10px; letter-spacing: -0.5px; }
+    .progress-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #F59E0B); border-radius: 999px; transition: width 0.35s ease; }
     .hero-stat-label { font-size: 10px; color: #94A3B8; font-weight: 600; }
     .hero-stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
 
@@ -352,6 +254,15 @@
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -374,13 +285,7 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
     }
 
-    .chip-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
+    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chip-scroll::-webkit-scrollbar { display: none; }
     .chip-btn {
       flex-shrink: 0;
@@ -393,18 +298,10 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .chip-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #FFFFFF;
-    }
+    .chip-btn.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
 
     /* ===== INTERACTIVE DAY TILES ===== */
-    .day-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
+    .day-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .day-tile {
       padding: 10px 6px;
       border-radius: 14px;
@@ -420,53 +317,62 @@
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
     .day-tile:active { transform: scale(0.95); }
-    .day-tile.done {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
-    .day-tile.today {
-      box-shadow: inset 0 0 0 2px var(--accent);
-    }
+    .day-tile.done { background: var(--primary-soft); border-color: var(--primary); }
+    .day-tile.today { box-shadow: inset 0 0 0 2px var(--accent); }
+    .day-tile.locked-future { opacity: 0.55; background: var(--card-2); }
     .tile-day { font-size: 10px; font-weight: 800; color: var(--text-muted); }
     .tile-amt { font-size: 14px; font-weight: 900; color: var(--primary); }
     .day-tile.done .tile-amt { color: var(--primary-dark); }
     [data-theme="dark"] .day-tile.done .tile-amt { color: #34D399; }
     .tile-tag { font-size: 9px; font-weight: 800; color: var(--text-muted); }
 
-    /* ===== ITEM LIST ROWS ===== */
-    .item-row {
+    /* ===== CALENDAR VIEW ===== */
+    .cal-summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 14px;
+      gap: 8px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      min-height: 56px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
       cursor: pointer;
     }
-    .item-row.done {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: var(--primary-soft);
-    }
-    .check-circle {
-      width: 26px;
-      height: 26px;
-      border-radius: 9px;
-      border: 2px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 14px;
-      font-weight: 900;
-      color: #FFFFFF;
-      background: var(--card);
-    }
-    .item-row.done .check-circle {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
+    .cal-cell.empty { background: transparent; border: none; cursor: default; }
+    .cal-cell.done { background: var(--primary-soft); border-color: var(--primary); }
+    .cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .cal-cell.locked-future { opacity: 0.52; }
+    .cal-num { font-size: 11px; font-weight: 900; color: var(--text); }
+    .cal-amt { font-size: 9px; font-weight: 800; color: var(--primary-dark); line-height: 1.1; }
+    [data-theme="dark"] .cal-amt { color: #34D399; }
+    .cal-status { font-size: 8px; font-weight: 800; color: var(--text-muted); }
 
     /* ===== CERTIFICATES CARDS ===== */
     .cert-row {
@@ -479,22 +385,11 @@
       border: 1.5px solid var(--border);
       background: var(--card-2);
     }
-    .cert-row.unlocked {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .cert-row.blocked {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: var(--danger-soft);
-    }
-    .cert-preview {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      display: block;
-    }
+    .cert-row.unlocked { border-color: var(--primary); background: var(--primary-soft); }
+    .cert-row.blocked { border-color: rgba(239, 68, 68, 0.45); background: var(--danger-soft); }
+    .cert-preview { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
 
-    /* ===== BOTTOM CHROME (FIXED 50px AD BANNER + 5-TAB NAV) ===== */
+    /* ===== BOTTOM CHROME ===== */
     #bottomChrome {
       position: fixed;
       bottom: 0;
@@ -508,7 +403,6 @@
       padding-bottom: var(--safe-bottom);
     }
 
-    /* Fixed 50px Ad Banner Slot */
     #ad-banner-slot {
       height: 50px;
       width: 100%;
@@ -521,32 +415,7 @@
       overflow: hidden;
     }
 
-    .ad-link-wrap {
-      width: 100%;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .ad-pill {
-      width: 100%;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px dashed var(--border);
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .bottom-nav {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
-      gap: 2px;
-    }
+    .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; gap: 2px; }
     .nav-btn {
       border: none;
       background: transparent;
@@ -561,10 +430,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .nav-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
     .nav-icon { font-size: 17px; line-height: 1; }
 
     /* ===== MODAL & TOAST ===== */
@@ -577,9 +443,7 @@
       align-items: flex-end;
       justify-content: center;
     }
-    @media (min-width: 450px) {
-      #modalOverlay { align-items: center; padding: 16px; }
-    }
+    @media (min-width: 450px) { #modalOverlay { align-items: center; padding: 16px; } }
     #modalBox {
       width: 100%;
       max-width: 430px;
@@ -591,9 +455,7 @@
       border-top: 1px solid var(--border);
       box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
     }
-    @media (min-width: 450px) {
-      #modalBox { border-radius: 24px; border: 1px solid var(--border); }
-    }
+    @media (min-width: 450px) { #modalBox { border-radius: 24px; border: 1px solid var(--border); } }
 
     #toast {
       position: fixed;
@@ -613,54 +475,21 @@
     }
 
     /* ===== TOGGLE SWITCH ===== */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: var(--border);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .slider:before {
-      content: "";
-      position: absolute;
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background: #FFFFFF;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
+    .slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: 0.2s; }
+    .slider:before { content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #FFFFFF; border-radius: 50%; transition: 0.2s; }
     .switch input:checked + .slider { background: var(--primary); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    .plan-option {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      background: var(--card-2);
-      cursor: pointer;
-    }
-    .plan-option.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
+    .plan-option { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; background: var(--card-2); cursor: pointer; }
+    .plan-option.selected { border-color: var(--primary); background: var(--primary-soft); }
   </style>
 </head>
 <body>
   <!-- 5-SECOND BRANDED SPLASH SCREEN -->
   <div id="splashScreen">
     <div class="splash-logo-wrap">
-      <!-- Custom Inline SVG Logo: Emerald & Amber Coin with 365 Arc -->
       <svg width="74" height="74" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="50" cy="50" r="44" stroke="#10B981" stroke-width="5" stroke-dasharray="220 56" stroke-linecap="round" transform="rotate(-45 50 50)"/>
         <circle cx="50" cy="50" r="34" fill="#10B981" fill-opacity="0.16" stroke="#F59E0B" stroke-width="3.5"/>
@@ -691,9 +520,8 @@
 
     <main id="mainContent"></main>
 
-    <!-- BOTTOM CHROME: FIXED 50px AD BANNER + 5-TAB NAVIGATION -->
+    <!-- BOTTOM CHROME -->
     <div id="bottomChrome" class="hidden">
-      <!-- FIXED 50px BOTTOM ADSTERRA 320x50 BANNER SLOT (#ad-banner-slot) -->
       <div id="ad-banner-slot">
         <script>
           atOptions = {
@@ -736,39 +564,40 @@
   <div id="toast" class="hidden"></div>
 
   <script>
-    /* =========================================================================
-       MONEY SAVE (365 Days) - COMPLETE OFFLINE VANILLA JS APPLICATION
-       Developed by AAYAN SHAIKH
-       ========================================================================= */
-    const STORAGE_KEY = 'money_save_365_clean_v5';
+    const STORAGE_KEY = 'money_save_365_clean_v6';
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
-    // Hardcoded Monetization Config (100% hidden from Settings UI)
-    const ADSTERRA_SMARTLINK_1 = 'https://araplhn.org/4/0ade20974afe1de4c7093c31dd9d57ca'; // Monthly Cert Download
-    const ADSTERRA_SMARTLINK_2 = 'https://asiafilm.org/4/a07121d3a2fa2039993e7843b3fe7269'; // Yearly Cert Download
-    const REMOTE_ADS_CONFIG_URL = ''; // Optional silent remote JSON URL (future use)
+    // Adsterra Smartlinks
+    const ADSTERRA_SMARTLINK_1 = 'https://araplhn.org/4/0ade20974afe1de4c7093c31dd9d57ca';
+    const ADSTERRA_SMARTLINK_2 = 'https://asiafilm.org/4/a07121d3a2fa2039993e7843b3fe7269';
+    const REMOTE_ADS_CONFIG_URL = '';
 
     let activeAds = {
       bannerUrl: ADSTERRA_SMARTLINK_1,
       monthlyCertUrl: ADSTERRA_SMARTLINK_1,
-      yearlyCertUrl: ADSTERRA_SMARTLINK_2
+      yearlyCertUrl: ADSTERRA_SMARTLINK_2,
+      dailySaveUrl: ADSTERRA_SMARTLINK_1
     };
 
     let state = {
       userName: 'AAYAN SHAIKH',
       activeGoalId: null,
+      lastDailySaveAdAt: 0,
       goals: [],
       settings: {
         darkMode: false,
         reminderEnabled: false,
         reminderTime: '20:00',
-        defaultTag: 'Cash' // 'Cash' | 'Online' | 'Both'
+        defaultTag: 'Cash'
       }
     };
 
     // UI transient state
     let currentTab = 'home';
-    let gridFilter = 'all'; // 'all' | 'pending' | 'done'
-    let selectedMonthIdx = 0; // 0 = All Months, 1..12 = Month 1..12
+    let gridFilter = 'all';
+    let monthsViewMode = 'grid';
+    let calCursor = new Date();
+    let selectedMonthIdx = 0;
     let recoveryPopupShown = false;
 
     // -------------------------------------------------------------------------
@@ -798,8 +627,9 @@
 
     function todayISO() { return toISO(new Date()); }
 
-    function nowTime() {
-      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    function isFutureDate(iso) {
+      if (!iso) return false;
+      return iso > todayISO();
     }
 
     function fmtDate(iso) {
@@ -818,6 +648,23 @@
 
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function triggerSmartlink(url) {
+      if (!url) return;
+      try {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch (e) {}
+    }
+
+    function triggerDailySaveAdOncePer24h() {
+      const now = Date.now();
+      const last = Number(state.lastDailySaveAdAt || 0);
+      if (now - last >= TWENTY_FOUR_HOURS_MS) {
+        state.lastDailySaveAdAt = now;
+        saveState();
+        triggerSmartlink(activeAds.dailySaveUrl);
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -851,7 +698,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function openModal(html) {
@@ -877,16 +724,14 @@
         if (cfg.bannerUrl) activeAds.bannerUrl = cfg.bannerUrl;
         if (cfg.monthlyCertUrl) activeAds.monthlyCertUrl = cfg.monthlyCertUrl;
         if (cfg.yearlyCertUrl) activeAds.yearlyCertUrl = cfg.yearlyCertUrl;
-        const linkEl = document.getElementById('bannerAdLink');
-        if (linkEl && activeAds.bannerUrl) linkEl.href = activeAds.bannerUrl;
-      } catch (e) { /* Silent fallback to hardcoded links */ }
+        if (cfg.dailySaveUrl) activeAds.dailySaveUrl = cfg.dailySaveUrl;
+      } catch (e) {}
     }
 
     // -------------------------------------------------------------------------
-    // GOAL & SCHEDULE GENERATOR (5 SUPPORTED MODES)
+    // GOAL & SCHEDULE GENERATOR
     // -------------------------------------------------------------------------
     function assignMonthBucket(dayIndex, totalDays) {
-      // Maps dayIndex (0-based) into Month 1..12 proportionally
       const perMonth = totalDays / 12;
       return Math.min(12, Math.floor(dayIndex / perMonth) + 1);
     }
@@ -980,14 +825,13 @@
     }
 
     function getGoalStats(goal) {
-      let grossSaved = 0, cashSaved = 0, onlineSaved = 0, bothSaved = 0, doneCount = 0;
+      let grossSaved = 0, cashSaved = 0, onlineSaved = 0, doneCount = 0;
       for (const it of goal.items) {
         if (it.done) {
           grossSaved += it.amount;
           doneCount++;
           if (it.tag === 'Online') onlineSaved += it.amount;
           else if (it.tag === 'Both') {
-            bothSaved += it.amount;
             cashSaved += Math.floor(it.amount / 2);
             onlineSaved += Math.ceil(it.amount / 2);
           } else {
@@ -1005,7 +849,6 @@
       const remaining = Math.max(0, goal.targetAmount - netSaved);
       const pct = goal.targetAmount > 0 ? Math.min(100, Math.round((netSaved / goal.targetAmount) * 100)) : 0;
 
-      // Current streak
       const doneDates = [...new Set(goal.items.filter(i => i.done && i.doneDate).map(i => i.doneDate))].sort();
       let streak = 0;
       if (doneDates.length) {
@@ -1055,7 +898,7 @@
       header.classList.remove('hidden');
       chrome.classList.remove('hidden');
 
-      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-IN', {
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
         weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
       });
 
@@ -1208,6 +1051,7 @@
 
       state.goals.push(goal);
       state.activeGoalId = goal.id;
+      calCursor = parseISO(startDate);
       saveState();
       if (isModal) closeModal();
       renderApp();
@@ -1242,6 +1086,8 @@
           </div>`;
       }
 
+      const nextIsFuture = nextPending ? isFutureDate(nextPending.date) : false;
+
       document.getElementById('mainContent').innerHTML = `
         <div class="stack">
           <div class="card hero-card">
@@ -1268,11 +1114,13 @@
             <div class="card stack-sm" style="border-color:var(--primary);">
               <div class="row">
                 <div>
-                  <span class="badge badge-green">NEXT SAVING ENTRY</span>
+                  <span class="badge ${nextIsFuture ? 'badge-amber' : 'badge-green'}">${nextIsFuture ? 'UPCOMING SCHEDULED ENTRY' : 'NEXT SAVING ENTRY'}</span>
                   <div style="font-size:17px; font-weight:900; margin-top:4px;">${escapeHtml(nextPending.label)} • ${fmtINR(nextPending.amount)}</div>
                   <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Month ${nextPending.monthNum} • Scheduled: ${fmtDate(nextPending.date)}</div>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="handleDayTap(${nextPending.id})">Save Now ✓</button>
+                <button type="button" class="btn ${nextIsFuture ? 'btn-soft' : 'btn-primary'} btn-sm" onclick="handleDayTap(${nextPending.id})">
+                  ${nextIsFuture ? '🔒 ' + fmtShortDate(nextPending.date) : 'Save Now ✓'}
+                </button>
               </div>
             </div>
           ` : `
@@ -1289,24 +1137,32 @@
               <button type="button" class="btn btn-soft btn-sm" onclick="setTab('grid')">View All →</button>
             </div>
             <div class="day-grid">
-              ${goal.items.slice(0, 12).map(it => `
-                <button type="button" class="day-tile ${it.done ? 'done' : ''} ${it.date === today ? 'today' : ''}" onclick="handleDayTap(${it.id})">
-                  <span class="tile-day">${escapeHtml(it.label)}</span>
-                  <span class="tile-amt">${fmtINR(it.amount)}</span>
-                  <span class="tile-tag">${it.done ? '✓ ' + escapeHtml(it.tag) : 'M' + it.monthNum}</span>
-                </button>
-              `).join('')}
+              ${goal.items.slice(0, 12).map(it => {
+                const future = !it.done && isFutureDate(it.date);
+                return `
+                  <button type="button" class="day-tile ${it.done ? 'done' : ''} ${it.date === today ? 'today' : ''} ${future ? 'locked-future' : ''}" onclick="handleDayTap(${it.id})">
+                    <span class="tile-day">${escapeHtml(it.label)}</span>
+                    <span class="tile-amt">${fmtINR(it.amount)}</span>
+                    <span class="tile-tag">${it.done ? '✓ ' + escapeHtml(it.tag) : (future ? '🔒 ' + fmtShortDate(it.date) : 'M' + it.monthNum)}</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
         </div>`;
     }
 
     // -------------------------------------------------------------------------
-    // TAB 2: MONTHS / INTERACTIVE DAILY SAVING GRID
+    // TAB 2: MONTHS (GRID VIEW + CALENDAR VIEW WITH MONTHLY SAVED TOTAL)
     // -------------------------------------------------------------------------
     function renderGridTab() {
       const goal = getActiveGoal();
       const today = todayISO();
+
+      if (monthsViewMode === 'calendar') {
+        renderCalendarSection(goal, today);
+        return;
+      }
 
       let filtered = goal.items;
       if (selectedMonthIdx > 0) {
@@ -1322,6 +1178,11 @@
 
       document.getElementById('mainContent').innerHTML = `
         <div class="stack">
+          <div class="segmented-2">
+            <button type="button" class="seg-btn active" onclick="setMonthsViewMode('grid')">📋 Day Grid</button>
+            <button type="button" class="seg-btn" onclick="setMonthsViewMode('calendar')">📅 Calendar View</button>
+          </div>
+
           <div class="chip-scroll">${monthChips.join('')}</div>
 
           <div class="segmented">
@@ -1337,16 +1198,120 @@
             </div>
           ` : `
             <div class="day-grid">
-              ${filtered.map(it => `
-                <button type="button" class="day-tile ${it.done ? 'done' : ''} ${it.date === today ? 'today' : ''}" onclick="handleDayTap(${it.id})">
-                  <span class="tile-day">${escapeHtml(it.label)}</span>
-                  <span class="tile-amt">${fmtINR(it.amount)}</span>
-                  <span class="tile-tag">${it.done ? '✓ ' + escapeHtml(it.tag) : fmtShortDate(it.date)}</span>
-                </button>
-              `).join('')}
+              ${filtered.map(it => {
+                const future = !it.done && isFutureDate(it.date);
+                return `
+                  <button type="button" class="day-tile ${it.done ? 'done' : ''} ${it.date === today ? 'today' : ''} ${future ? 'locked-future' : ''}" onclick="handleDayTap(${it.id})">
+                    <span class="tile-day">${escapeHtml(it.label)}</span>
+                    <span class="tile-amt">${fmtINR(it.amount)}</span>
+                    <span class="tile-tag">${it.done ? '✓ ' + escapeHtml(it.tag) : (future ? '🔒 ' + fmtShortDate(it.date) : fmtShortDate(it.date))}</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
           `}
         </div>`;
+    }
+
+    function renderCalendarSection(goal, today) {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      const monthTitle = calCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const byDate = {};
+      for (const it of goal.items) {
+        if (it.date) byDate[it.date] = it;
+      }
+
+      let monthSavedTotal = 0;
+      let monthTargetTotal = 0;
+      for (const it of goal.items) {
+        if (it.date && it.date.startsWith(monthPrefix)) {
+          monthTargetTotal += it.amount;
+        }
+        if (it.done) {
+          const effDate = it.doneDate || it.date;
+          if (effDate && effDate.startsWith(monthPrefix)) {
+            monthSavedTotal += it.amount;
+          }
+        }
+      }
+
+      let cellsHtml = '';
+      for (let b = 0; b < firstDayIndex; b++) {
+        cellsHtml += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+        const it = byDate[iso];
+        const isToday = iso === today;
+        const future = isFutureDate(iso);
+
+        if (it) {
+          cellsHtml += `
+            <button type="button" class="cal-cell ${it.done ? 'done' : ''} ${isToday ? 'today' : ''} ${!it.done && future ? 'locked-future' : ''}" onclick="handleDayTap(${it.id})">
+              <span class="cal-num">${d}</span>
+              <span class="cal-amt">${fmtINR(it.amount)}</span>
+              <span class="cal-status">${it.done ? '✓ Saved' : (future ? '🔒' : 'Due')}</span>
+            </button>`;
+        } else {
+          cellsHtml += `
+            <div class="cal-cell ${isToday ? 'today' : ''}" style="cursor:default; opacity:0.65;">
+              <span class="cal-num">${d}</span>
+              <span class="cal-amt" style="color:var(--text-muted);">—</span>
+              <span class="cal-status"></span>
+            </div>`;
+        }
+      }
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          <div class="segmented-2">
+            <button type="button" class="seg-btn" onclick="setMonthsViewMode('grid')">📋 Day Grid</button>
+            <button type="button" class="seg-btn active" onclick="setMonthsViewMode('calendar')">📅 Calendar View</button>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <button type="button" class="btn btn-soft btn-sm" onclick="shiftCalMonth(-1)">◀</button>
+              <div style="text-align:center;">
+                <div style="font-size:15px; font-weight:900;">${monthTitle}</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:700;">Plan Target: ${fmtINR(monthTargetTotal)}</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="shiftCalMonth(1)">▶</button>
+            </div>
+
+            <div class="cal-summary-box">
+              <span style="font-size:12px; font-weight:800; color:var(--text-muted);">Total Saved in ${monthTitle}:</span>
+              <span style="font-size:15px; font-weight:900; color:var(--primary);">${fmtINR(monthSavedTotal)}</span>
+            </div>
+
+            <div class="cal-weekdays">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-grid">${cellsHtml}</div>
+
+            <div style="font-size:11px; color:var(--text-muted); text-align:center; padding-top:4px;">
+              Saved entries are permanent • Tap today or past date to save
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function setMonthsViewMode(mode) {
+      monthsViewMode = mode;
+      if (mode === 'calendar') calCursor = new Date();
+      renderGridTab();
+    }
+
+    function shiftCalMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderGridTab();
     }
 
     function setMonthFilter(m) {
@@ -1359,22 +1324,21 @@
       renderGridTab();
     }
 
-    // ZERO ADS triggered on daily ticks
+    // -------------------------------------------------------------------------
+    // DAILY TAP HANDLER (NO UNTICK, NO FUTURE DATES, 24H AD LIMIT)
+    // -------------------------------------------------------------------------
     function handleDayTap(itemId) {
       const goal = getActiveGoal();
       const it = goal.items.find(x => x.id === itemId);
       if (!it) return;
 
       if (it.done) {
-        openModal(`
-          <div class="stack-sm">
-            <div style="font-size:16px; font-weight:900;">Unmark ${escapeHtml(it.label)}?</div>
-            <p style="font-size:12px; color:var(--text-muted);">Month ${it.monthNum} • Amount: ${fmtINR(it.amount)} (${escapeHtml(it.tag)})</p>
-            <div class="grid-2" style="margin-top:6px;">
-              <button type="button" class="btn btn-soft" onclick="closeModal()">Cancel</button>
-              <button type="button" class="btn btn-danger" onclick="confirmUntick(${it.id})">Unmark</button>
-            </div>
-          </div>`);
+        showToast(`${escapeHtml(it.label)} (${fmtINR(it.amount)}) is already saved and locked.`);
+        return;
+      }
+
+      if (isFutureDate(it.date)) {
+        showToast(`Locked until ${fmtDate(it.date)}. Only today or past dates can be saved.`);
         return;
       }
 
@@ -1382,7 +1346,7 @@
       openModal(`
         <div class="stack-sm">
           <div style="font-size:16px; font-weight:900;">Save ${escapeHtml(it.label)} — ${fmtINR(it.amount)}</div>
-          <p style="font-size:12px; color:var(--text-muted);">Month ${it.monthNum} • Scheduled: ${fmtDate(it.date)}</p>
+          <p style="font-size:12px; color:var(--text-muted);">Month ${it.monthNum} • Date: ${fmtDate(it.date)} • Once saved, it cannot be unticked.</p>
           <label class="field-label" style="margin-top:4px;">Select Tag (Default: ${def})</label>
           <div class="grid-3">
             <button type="button" class="btn btn-sm ${def === 'Cash' ? 'btn-primary' : 'btn-soft'}" onclick="confirmTick(${it.id}, 'Cash')">💵 Cash</button>
@@ -1396,19 +1360,22 @@
     function confirmTick(itemId, tag) {
       const goal = getActiveGoal();
       const it = goal.items.find(x => x.id === itemId);
-      if (!it) return;
+      if (!it || it.done) return;
+
+      if (isFutureDate(it.date)) {
+        showToast(`Locked until ${fmtDate(it.date)}`);
+        return;
+      }
 
       it.done = true;
       it.doneDate = todayISO();
       it.tag = tag;
 
-      // 3-Month Auto-Cover Rule: deduct from any active auto-cover withdrawal
       let coveredMsg = '';
       let remainingSavings = it.amount;
       const today = todayISO();
       for (const w of goal.withdrawals) {
         if (w.remaining > 0 && w.autoCover && remainingSavings > 0) {
-          // Check within 90 days (3 months) window
           if (daysBetween(w.date, today) <= 92) {
             const deduct = Math.min(w.remaining, remainingSavings);
             w.remaining -= deduct;
@@ -1426,29 +1393,19 @@
       saveState();
       closeModal();
       renderApp();
+
+      triggerDailySaveAdOncePer24h();
       showToast(`Saved ${fmtINR(it.amount)} (${tag})${coveredMsg}`);
     }
 
-    function confirmUntick(itemId) {
-      const goal = getActiveGoal();
-      const it = goal.items.find(x => x.id === itemId);
-      if (!it) return;
-      it.done = false;
-      it.doneDate = null;
-      it.tag = null;
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('Entry unmarked.');
-    }
-
     // -------------------------------------------------------------------------
-    // TAB 3: WITHDRAWAL & 3-MONTH AUTO-COVER RECOVERY SYSTEM
+    // TAB 3: WITHDRAWAL & ADDING REPAYMENT AMOUNT TO END / LATER DAYS
     // -------------------------------------------------------------------------
     function renderWithdrawTab() {
       const goal = getActiveGoal();
       const st = getGoalStats(goal);
       const currentMonthNum = goal.items.find(it => !it.done)?.monthNum || 1;
+      const pendingDaysCount = goal.items.filter(it => !it.done).length;
 
       document.getElementById('mainContent').innerHTML = `
         <div class="stack">
@@ -1468,6 +1425,14 @@
               <label class="field-label">Affected Month (Locks Certificate Until Recovered)</label>
               <select id="wdMonth" class="select">
                 ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === currentMonthNum ? 'selected' : ''}>Month ${i + 1}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Where to Add Withdrawal Amount Back?</label>
+              <select id="wdAddTarget" class="select">
+                <option value="last_day">Add Full Amount to Last Day (${pendingDaysCount} pending days available)</option>
+                <option value="end_days">Split &amp; Add Across Last 10 Pending Days</option>
+                <option value="none">Track Only (Do Not Add to Future Days)</option>
               </select>
             </div>
             <div>
@@ -1508,15 +1473,46 @@
         </div>`;
     }
 
+    function addAmountToEndDays(goal, amount, mode) {
+      if (mode === 'none' || amount <= 0) return 0;
+      const pendingItems = goal.items.filter(it => !it.done);
+      if (!pendingItems.length) return 0;
+
+      if (mode === 'last_day') {
+        const lastIt = pendingItems[pendingItems.length - 1];
+        lastIt.amount += amount;
+        goal.targetAmount += amount;
+        return 1;
+      }
+
+      if (mode === 'end_days') {
+        const slice = pendingItems.slice(-10);
+        const count = slice.length;
+        const base = Math.floor(amount / count);
+        const rem = amount - base * count;
+        slice.forEach((it, idx) => {
+          const addVal = base + (idx === count - 1 ? rem : 0);
+          it.amount += addVal;
+        });
+        goal.targetAmount += amount;
+        return count;
+      }
+
+      return 0;
+    }
+
     function submitWithdrawal() {
       const goal = getActiveGoal();
       const st = getGoalStats(goal);
       const amt = Math.round(Number(document.getElementById('wdAmount').value) || 0);
       const monthNum = Number(document.getElementById('wdMonth').value) || 1;
+      const addTarget = document.getElementById('wdAddTarget').value || 'last_day';
       const note = document.getElementById('wdNote').value.trim() || 'Emergency withdrawal';
 
       if (amt <= 0) { showToast('Enter a valid withdrawal amount.'); return; }
       if (amt > st.netSaved) { showToast('Amount exceeds your net saved balance.'); return; }
+
+      const updatedDays = addAmountToEndDays(goal, amt, addTarget);
 
       goal.withdrawals.unshift({
         id: 'wd_' + Date.now(),
@@ -1531,7 +1527,8 @@
 
       saveState();
       renderWithdrawTab();
-      showToast(`Recorded ${fmtINR(amt)} withdrawal. Month ${monthNum} & Yearly Cert locked.`);
+      const extraText = updatedDays > 0 ? ` Added ${fmtINR(amt)} to ${updatedDays} end day(s).` : '';
+      showToast(`Recorded ${fmtINR(amt)} withdrawal.${extraText}`);
     }
 
     function repayWithdrawalAll(wId) {
@@ -1581,7 +1578,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // TAB 4: DUAL-LAYER CERTIFICATES (12 SEQUENTIAL MONTHLY + 1 YEARLY)
+    // TAB 4: CERTIFICATES (AD SMARTLINK ON VIEW + DOWNLOAD)
     // -------------------------------------------------------------------------
     function getMonthlyCertData(goal) {
       const list = [];
@@ -1617,7 +1614,6 @@
 
       document.getElementById('mainContent').innerHTML = `
         <div class="stack">
-          <!-- GRAND YEARLY / GOAL CERTIFICATE -->
           <div class="card stack-sm" style="border-color:${yearlyUnlocked ? 'var(--accent)' : 'var(--border)'};">
             <div class="row">
               <div>
@@ -1630,7 +1626,7 @@
               ${anyUnpaidWd
                 ? 'Locked: Clear all pending withdrawal recoveries to unlock.'
                 : (yearlyUnlocked
-                  ? 'Congratulations! All days completed. Download your official Yearly PNG Certificate.'
+                  ? 'Congratulations! All days completed. View & download your official Yearly PNG Certificate.'
                   : `Progress: ${st.doneCount}/${st.totalCount} days (${st.pct}%). Complete 100% to unlock.`)}
             </p>
             <button type="button" class="btn ${yearlyUnlocked ? 'btn-accent' : 'btn-soft'} btn-block btn-sm"
@@ -1639,7 +1635,6 @@
             </button>
           </div>
 
-          <!-- 12 SEQUENTIAL MONTHLY CERTIFICATES -->
           <div class="card stack-sm">
             <div class="row">
               <div>
@@ -1692,6 +1687,9 @@
         rangeStr = mc.dateRange;
         accent = '#10B981';
       }
+
+      const viewAdUrl = type === 'monthly' ? activeAds.monthlyCertUrl : activeAds.yearlyCertUrl;
+      triggerSmartlink(viewAdUrl);
 
       openModal(`
         <div class="stack-sm">
@@ -1746,7 +1744,6 @@
       ctx.font = '18px Arial, sans-serif';
       ctx.fillText(`Date Range: ${rangeStr}  •  Goal: ${goal.name}`, 480, 382);
 
-      // Verified Badge
       ctx.beginPath();
       ctx.arc(480, 484, 54, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
@@ -1776,16 +1773,13 @@
       a.href = canvas.toDataURL('image/png');
       a.click();
 
-      // Open Adsterra Smartlink in new tab on Certificate Download ONLY
       const adUrl = type === 'monthly' ? activeAds.monthlyCertUrl : activeAds.yearlyCertUrl;
-      if (adUrl) {
-        window.open(adUrl, '_blank', 'noopener,noreferrer');
-      }
+      triggerSmartlink(adUrl);
       showToast(`${type === 'monthly' ? 'Monthly' : 'Yearly'} Certificate PNG downloaded!`);
     }
 
     // -------------------------------------------------------------------------
-    // TAB 5: CLEAN SETTINGS TAB (ZERO ADMIN ADS UI)
+    // TAB 5: SETTINGS TAB
     // -------------------------------------------------------------------------
     function renderSettingsTab() {
       const s = state.settings;
@@ -1929,6 +1923,7 @@
         state = {
           userName: 'AAYAN SHAIKH',
           activeGoalId: null,
+          lastDailySaveAdAt: 0,
           goals: [],
           settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
         };
@@ -1943,7 +1938,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // BOOTSTRAP & 5-SECOND SPLASH TRANSITION
+    // BOOTSTRAP
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
