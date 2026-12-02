@@ -484,7 +484,35 @@
 
     .plan-option { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; background: var(--card-2); cursor: pointer; }
     .plan-option.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* ===== AUTH & PROFILE STYLES ===== */
+    .profile-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--primary);
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .profile-stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
   </style>
+  <!-- Firebase Compat SDKs (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <!-- 5-SECOND BRANDED SPLASH SCREEN -->
@@ -564,7 +592,28 @@
   <div id="toast" class="hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'money_save_365_permanent';
+    let STORAGE_KEY = 'money_save_365_permanent';
+
+    // Firebase Initialization
+    const firebaseConfig = {
+      apiKey: "AIzaSyBucTTO1BYOkZ7pfw3iRhonJ-YB0ATO9jo",
+      authDomain: "save-money-365days.firebaseapp.com",
+      projectId: "save-money-365days",
+      storageBucket: "save-money-365days.firebasestorage.app",
+      messagingSenderId: "379586102024",
+      appId: "1:379586102024:web:c7ee449e20d58af7cca2bd",
+      measurementId: "G-7ZDNGZVTHM"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth();
+    const fbDb = firebase.firestore();
+
+    let currentUser = null;
+    let userProfile = null;
+    let authReady = false;
+    let authUiMode = 'login'; // 'login' | 'register'
+    let tempRegPic = '';
+    let cloudSyncTimer = null;
     const LEGACY_KEYS = ['money_save_365_clean_v6', 'money_save_365_clean_v5'];
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
@@ -724,6 +773,30 @@
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
       catch (e) { console.error('Save state error:', e); }
+      scheduleCloudSync();
+    }
+
+    function scheduleCloudSync() {
+      if (!currentUser) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        syncStateToCloud(false);
+      }, 600);
+    }
+
+    async function syncStateToCloud(showMsg) {
+      if (!currentUser) return;
+      try {
+        await fbDb.collection('users').doc(currentUser.uid).set({
+          profile: userProfile || {},
+          appState: state,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (showMsg) showToast('Cloud backup synced!');
+      } catch (e) {
+        console.error('Cloud sync error:', e);
+        if (showMsg) showToast('Cloud sync failed. Check internet.');
+      }
     }
 
     function applyTheme() {
@@ -920,6 +993,24 @@
       applyTheme();
       const header = document.getElementById('appHeader');
       const chrome = document.getElementById('bottomChrome');
+
+      if (!authReady) {
+        header.classList.add('hidden');
+        chrome.classList.add('hidden');
+        document.getElementById('mainContent').innerHTML = `
+          <div style="text-align:center; padding:80px 20px;">
+            <div style="font-size:28px;">☁️</div>
+            <div style="font-size:15px; font-weight:800; margin-top:10px;">Loading your account...</div>
+          </div>`;
+        return;
+      }
+
+      if (!currentUser) {
+        header.classList.add('hidden');
+        chrome.classList.add('hidden');
+        renderAuthScreen();
+        return;
+      }
 
       if (!state.goals.length) {
         header.classList.add('hidden');
@@ -1822,8 +1913,9 @@
       const s = state.settings;
       document.getElementById('mainContent').innerHTML = `
         <div class="stack">
+          ${renderProfileProgressCard()}
           <div class="card stack-sm">
-            <div style="font-size:15px; font-weight:900;">Profile &amp; Appearance</div>
+            <div style="font-size:15px; font-weight:900;">Appearance &amp; Defaults</div>
             <div>
               <label class="field-label">Your Name (on Certificates)</label>
               <div class="row">
@@ -1888,8 +1980,11 @@
     }
 
     function saveUserName() {
-      state.userName = document.getElementById('setUserName').value.trim() || 'AAYAN SHAIKH';
+      const nm = document.getElementById('setUserName').value.trim() || 'AAYAN SHAIKH';
+      state.userName = nm;
+      if (userProfile) userProfile.name = nm;
       saveState();
+      renderSettingsTab();
       showToast('User name saved!');
     }
 
@@ -1959,12 +2054,13 @@
         localStorage.removeItem(STORAGE_KEY);
         LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
         state = {
-          userName: 'AAYAN SHAIKH',
+          userName: (userProfile && userProfile.name) ? userProfile.name : 'AAYAN SHAIKH',
           activeGoalId: null,
           lastDailySaveAdAt: 0,
           goals: [],
           settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
         };
+        saveState();
       } else {
         state.goals = state.goals.filter(g => g.id !== state.activeGoalId);
         state.activeGoalId = state.goals[0]?.id || null;
@@ -1976,12 +2072,423 @@
     }
 
     // -------------------------------------------------------------------------
+    // FIREBASE AUTH, PROFILE & CLOUD RESTORE SYSTEM
+    // -------------------------------------------------------------------------
+    function switchAuthMode(mode) {
+      authUiMode = mode;
+      renderAuthScreen();
+    }
+
+    function renderAuthScreen() {
+      const isLogin = authUiMode === 'login';
+      const bodyHtml = isLogin ? `
+        <div class="card stack-sm">
+          <div>
+            <label class="field-label">Email Address</label>
+            <input type="email" id="loginEmail" class="input" placeholder="you@example.com" />
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <input type="password" id="loginPass" class="input" placeholder="Enter your password" />
+          </div>
+          <button type="button" id="loginBtn" class="btn btn-primary btn-block" onclick="submitFirebaseLogin()">Login &amp; Restore Data →</button>
+          <button type="button" class="btn btn-soft btn-sm btn-block" onclick="sendPasswordReset()">Forgot Password?</button>
+        </div>` : `
+        <div class="card stack-sm">
+          <div style="text-align:center;">
+            <div style="display:flex; justify-content:center; margin-bottom:8px;">
+              ${tempRegPic
+                ? `<img id="regPicPreview" src="${tempRegPic}" class="profile-avatar" alt="Profile" />`
+                : `<div id="regPicPreview" class="profile-avatar">👤</div>`}
+            </div>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              📷 Set Profile Picture
+              <input type="file" accept="image/*" style="display:none;" onchange="handleProfilePicUpload(this)" />
+            </label>
+          </div>
+
+          <div>
+            <label class="field-label">Full Name</label>
+            <input type="text" id="regName" class="input" placeholder="e.g. Aayan Shaikh" />
+          </div>
+
+          <div>
+            <label class="field-label">Email Address</label>
+            <input type="email" id="regEmail" class="input" placeholder="you@example.com" />
+          </div>
+
+          <div>
+            <label class="field-label">Phone Number</label>
+            <input type="tel" id="regPhone" class="input" maxlength="10" placeholder="10-digit mobile number" />
+          </div>
+
+          <div>
+            <label class="field-label">Date of Birth (DOB)</label>
+            <input type="date" id="regDob" class="input" />
+          </div>
+
+          <div>
+            <label class="field-label">Where did you find this app?</label>
+            <select id="regSource" class="select">
+              <option value="Social Media">Social Media</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Write where you heard about it</label>
+            <input type="text" id="regSourceNote" class="input" placeholder="e.g. Instagram Reel, YouTube, Friend..." />
+          </div>
+
+          <div>
+            <label class="field-label">Set Password (min 6 characters)</label>
+            <input type="password" id="regPass" class="input" placeholder="Create a strong password" />
+          </div>
+
+          <div>
+            <label class="field-label">Confirm Password</label>
+            <input type="password" id="regConfirmPass" class="input" placeholder="Re-enter password" />
+          </div>
+
+          <button type="button" id="regBtn" class="btn btn-primary btn-block" onclick="submitFirebaseRegister()">Create Account &amp; Save →</button>
+        </div>`;
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack" style="padding-top:10px;">
+          <div style="text-align:center;">
+            <span class="badge badge-green">MONEY SAVE (365 Days)</span>
+            <h2 style="font-size:22px; font-weight:900; margin-top:8px;">${isLogin ? 'Welcome Back' : 'Create Your Account'}</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">${isLogin ? 'Login to sync & restore your savings from cloud' : 'Your savings stay backed up even if you reinstall'}</p>
+          </div>
+
+          <div class="segmented-2">
+            <button type="button" class="seg-btn ${isLogin ? 'active' : ''}" onclick="switchAuthMode('login')">🔑 Login</button>
+            <button type="button" class="seg-btn ${!isLogin ? 'active' : ''}" onclick="switchAuthMode('register')">📝 New Account</button>
+          </div>
+
+          ${bodyHtml}
+        </div>`;
+    }
+
+    function handleProfilePicUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 140;
+          canvas.height = 140;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 140, 140);
+          tempRegPic = canvas.toDataURL('image/jpeg', 0.68);
+          const prev = document.getElementById('regPicPreview');
+          if (prev) {
+            prev.outerHTML = `<img id="regPicPreview" src="${tempRegPic}" class="profile-avatar" alt="Profile" />`;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitFirebaseRegister() {
+      const name = (document.getElementById('regName').value || '').trim();
+      const email = (document.getElementById('regEmail').value || '').trim();
+      const phone = (document.getElementById('regPhone').value || '').replace(/\D/g, '');
+      const dob = document.getElementById('regDob').value || '';
+      const source = document.getElementById('regSource').value || 'Social Media';
+      const sourceNote = (document.getElementById('regSourceNote').value || '').trim();
+      const pass = document.getElementById('regPass').value || '';
+      const confirmPass = document.getElementById('regConfirmPass').value || '';
+
+      if (!name) { showToast('Please enter your full name.'); return; }
+      if (!email || !email.includes('@')) { showToast('Please enter a valid email address.'); return; }
+      if (phone.length !== 10) { showToast('Please enter a valid 10-digit phone number.'); return; }
+      if (!dob) { showToast('Please select your Date of Birth.'); return; }
+      if (!sourceNote) { showToast('Please write where you found this app.'); return; }
+      if (pass.length < 6) { showToast('Password must be at least 6 characters.'); return; }
+      if (pass !== confirmPass) { showToast('Passwords do not match.'); return; }
+
+      const btn = document.getElementById('regBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating account...'; }
+
+      try {
+        const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+        const uid = cred.user.uid;
+
+        const profileObj = {
+          uid,
+          name,
+          email,
+          phone,
+          dob,
+          source,
+          sourceNote,
+          profilePic: tempRegPic || '',
+          createdAt: todayISO()
+        };
+
+        // Check if device has older local savings to migrate into this new cloud account
+        let migratedState = {
+          userName: name,
+          activeGoalId: null,
+          lastDailySaveAdAt: 0,
+          goals: [],
+          settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
+        };
+
+        const legacyKeysToCheck = ['money_save_365_permanent', ...LEGACY_KEYS];
+        let bestLegacy = null;
+        let bestScore = -1;
+        for (const k of legacyKeysToCheck) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          try {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.goals) && p.goals.length) {
+              const sc = countDoneItems(p);
+              if (sc >= bestScore) { bestScore = sc; bestLegacy = p; }
+            }
+          } catch (e) {}
+        }
+        if (bestLegacy) {
+          migratedState = {
+            ...migratedState,
+            ...bestLegacy,
+            userName: name,
+            settings: { ...migratedState.settings, ...(bestLegacy.settings || {}) }
+          };
+        }
+
+        userProfile = profileObj;
+        state = migratedState;
+        STORAGE_KEY = 'money_save_365_uid_' + uid;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        await fbDb.collection('users').doc(uid).set({
+          profile: profileObj,
+          appState: state,
+          updatedAt: Date.now()
+        });
+
+        try { await cred.user.sendEmailVerification(); } catch (e) {}
+        tempRegPic = '';
+        showToast('Account created! Verification email sent.');
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Create Account & Save →'; }
+        showToast(err.message || 'Registration failed.');
+      }
+    }
+
+    async function submitFirebaseLogin() {
+      const email = (document.getElementById('loginEmail').value || '').trim();
+      const pass = document.getElementById('loginPass').value || '';
+      if (!email || !pass) { showToast('Enter email and password.'); return; }
+
+      const btn = document.getElementById('loginBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
+
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, pass);
+        showToast('Logged in! Restoring your data...');
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Login & Restore Data →'; }
+        showToast(err.message || 'Invalid email or password.');
+      }
+    }
+
+    async function sendPasswordReset() {
+      const email = (document.getElementById('loginEmail').value || '').trim();
+      if (!email || !email.includes('@')) {
+        showToast('Enter your registered email first.');
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        showToast('Password reset link sent to ' + email);
+      } catch (err) {
+        showToast(err.message || 'Could not send reset email.');
+      }
+    }
+
+    async function resendVerificationEmail() {
+      if (!currentUser) return;
+      try {
+        await currentUser.sendEmailVerification();
+        showToast('Verification link sent to ' + currentUser.email);
+      } catch (err) {
+        showToast(err.message || 'Please wait before resending.');
+      }
+    }
+
+    async function logoutAccount() {
+      try {
+        await syncStateToCloud(false);
+        await fbAuth.signOut();
+        currentUser = null;
+        userProfile = null;
+        currentTab = 'home';
+        renderApp();
+        showToast('Logged out successfully.');
+      } catch (e) {
+        showToast('Logout failed.');
+      }
+    }
+
+    function renderProfileProgressCard() {
+      if (!currentUser) return '';
+      const p = userProfile || {
+        name: state.userName || 'User',
+        email: currentUser.email || '',
+        phone: '',
+        dob: '',
+        source: '',
+        sourceNote: '',
+        profilePic: ''
+      };
+      const goal = getActiveGoal();
+      const st = goal ? getGoalStats(goal) : null;
+      const initial = (p.name || 'U').charAt(0).toUpperCase();
+      const verified = currentUser.emailVerified;
+
+      return `
+        <div class="card stack-sm" style="border-color:var(--primary);">
+          <div class="row">
+            <div style="display:flex; align-items:center; gap:12px;">
+              ${p.profilePic
+                ? `<img src="${p.profilePic}" class="profile-avatar" alt="Profile" />`
+                : `<div class="profile-avatar">${escapeHtml(initial)}</div>`}
+              <div style="min-width:0;">
+                <div style="font-size:16px; font-weight:900;">${escapeHtml(p.name)}</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:700; word-break:break-all;">✉️ ${escapeHtml(p.email)}</div>
+                ${p.phone ? `<div style="font-size:11px; color:var(--text-muted); font-weight:700;">📱 ${escapeHtml(p.phone)}</div>` : ''}
+                ${p.dob ? `<div style="font-size:11px; color:var(--text-muted);">🎂 DOB: ${fmtDate(p.dob)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <span class="badge ${verified ? 'badge-green' : 'badge-amber'}">${verified ? '✓ Email Verified' : '⚠️ Email Not Verified'}</span>
+            ${!verified ? `<button type="button" class="btn btn-soft btn-sm" onclick="resendVerificationEmail()">Verify Now</button>` : ''}
+          </div>
+
+          ${p.source ? `
+            <div style="font-size:11px; color:var(--text-muted); background:var(--card-2); padding:8px 10px; border-radius:10px;">
+              <strong>Found via:</strong> ${escapeHtml(p.source)}${p.sourceNote ? ' — ' + escapeHtml(p.sourceNote) : ''}
+            </div>
+          ` : ''}
+
+          ${st ? `
+            <div style="padding-top:6px; border-top:1px solid var(--border);">
+              <div class="row" style="margin-bottom:8px;">
+                <span style="font-size:12px; font-weight:900;">Detailed Progress (${escapeHtml(goal.name)})</span>
+                <span class="badge badge-green">${st.pct}% Done</span>
+              </div>
+              <div class="grid-2">
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Total Saved</div>
+                  <div style="font-size:15px; font-weight:900; color:var(--primary); margin-top:2px;">${fmtINR(st.netSaved)}</div>
+                </div>
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Remaining</div>
+                  <div style="font-size:15px; font-weight:900; color:var(--accent); margin-top:2px;">${fmtINR(st.remaining)}</div>
+                </div>
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Days Completed</div>
+                  <div style="font-size:14px; font-weight:900; margin-top:2px;">${st.doneCount} / ${st.totalCount}</div>
+                </div>
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Current Streak</div>
+                  <div style="font-size:14px; font-weight:900; margin-top:2px;">🔥 ${st.streak} Days</div>
+                </div>
+              </div>
+              <div class="row" style="margin-top:8px; font-size:11px; color:var(--text-muted); font-weight:700;">
+                <span>💵 Cash: ${fmtINR(st.cashSaved)}</span>
+                <span>📱 Online: ${fmtINR(st.onlineSaved)}</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid-2">
+            <button type="button" class="btn btn-primary btn-sm" onclick="syncStateToCloud(true)">☁️ Sync Backup</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="logoutAccount()">🚪 Logout</button>
+          </div>
+        </div>`;
+    }
+
+    async function hydrateUserFromCloud(user) {
+      currentUser = user;
+      STORAGE_KEY = 'money_save_365_uid_' + user.uid;
+
+      // Load local cache first for instant display
+      state = {
+        userName: 'AAYAN SHAIKH',
+        activeGoalId: null,
+        lastDailySaveAdAt: 0,
+        goals: [],
+        settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
+      };
+      loadState();
+
+      try {
+        const doc = await fbDb.collection('users').doc(user.uid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          if (data.profile) userProfile = data.profile;
+          if (data.appState) {
+            state = {
+              ...state,
+              ...data.appState,
+              settings: { ...state.settings, ...(data.appState.settings || {}) }
+            };
+            if (userProfile && userProfile.name) state.userName = userProfile.name;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        } else {
+          // Create cloud doc if missing
+          userProfile = userProfile || {
+            uid: user.uid,
+            name: state.userName || 'User',
+            email: user.email || '',
+            phone: '',
+            dob: '',
+            source: '',
+            sourceNote: '',
+            profilePic: '',
+            createdAt: todayISO()
+          };
+          await syncStateToCloud(false);
+        }
+      } catch (e) {
+        console.error('Cloud restore error:', e);
+      }
+
+      authReady = true;
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
     // BOOTSTRAP
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
-      loadState();
       renderApp();
       silentSyncRemoteAds();
+
+      fbAuth.onAuthStateChanged((user) => {
+        if (user) {
+          hydrateUserFromCloud(user);
+        } else {
+          currentUser = null;
+          userProfile = null;
+          authReady = true;
+          renderApp();
+        }
+      });
 
       setTimeout(() => {
         const sp = document.getElementById('splashScreen');
@@ -1989,7 +2496,7 @@
           sp.classList.add('fade-out');
           setTimeout(() => {
             sp.classList.add('hidden');
-            checkRecoveryPopup();
+            if (currentUser) checkRecoveryPopup();
           }, 420);
         }
       }, 5000);
