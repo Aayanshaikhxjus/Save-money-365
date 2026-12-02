@@ -564,7 +564,8 @@
   <div id="toast" class="hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'money_save_365_clean_v6';
+    const STORAGE_KEY = 'money_save_365_permanent';
+    const LEGACY_KEYS = ['money_save_365_clean_v6', 'money_save_365_clean_v5'];
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
     // Adsterra Smartlinks
@@ -670,11 +671,47 @@
     // -------------------------------------------------------------------------
     // STORAGE, THEME, MODAL, TOAST & SILENT REMOTE ADS SYNC
     // -------------------------------------------------------------------------
+    function countDoneItems(parsed) {
+      if (!parsed || !Array.isArray(parsed.goals)) return 0;
+      let count = 0;
+      for (const g of parsed.goals) {
+        if (Array.isArray(g.items)) {
+          for (const it of g.items) if (it.done) count++;
+        }
+      }
+      return count;
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        let parsed = raw ? JSON.parse(raw) : null;
+
+        // Auto-migrate from older versions (v5 / v6) if permanent key is empty
+        if (!parsed || !Array.isArray(parsed.goals) || !parsed.goals.length) {
+          let bestLegacy = null;
+          let bestScore = -1;
+          for (const key of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(key);
+            if (!legacyRaw) continue;
+            try {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (legacyParsed && Array.isArray(legacyParsed.goals) && legacyParsed.goals.length) {
+                const score = countDoneItems(legacyParsed);
+                if (score >= bestScore) {
+                  bestScore = score;
+                  bestLegacy = legacyParsed;
+                }
+              }
+            } catch (err) {}
+          }
+          if (bestLegacy) {
+            parsed = bestLegacy;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          }
+        }
+
+        if (parsed) {
           state = {
             ...state,
             ...parsed,
@@ -1920,6 +1957,7 @@
     function executeReset(scope) {
       if (scope === 'all') {
         localStorage.removeItem(STORAGE_KEY);
+        LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
         state = {
           userName: 'AAYAN SHAIKH',
           activeGoalId: null,
